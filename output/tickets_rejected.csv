@@ -1,0 +1,5 @@
+ticket_id,created_at,employee_id,channel,subject,description,status,reason
+T1018,2026-11-07 09:30,E1008,chat,Help,,open,blank description
+T1019,31/11/2026 10:00,E1009,portal,VPN client crash,The VPN client crashes as soon as I open it.,open,unreadable date: 31/11/2026 10:00
+T1020,yesterday,E1010,email,Mouse,My mouse is not working.,open,unreadable date: yesterday
+T1023,,E1002,portal,Screen share crash,The meeting app crashes when I share my screen.,open,blank date

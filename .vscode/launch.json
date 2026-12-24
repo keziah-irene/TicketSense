@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Clean data (app.data_loader)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app.data_loader",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    }
+  ]
+}
