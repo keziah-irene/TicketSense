@@ -1,5 +1,6 @@
 """Shared pytest fixtures. No test here needs an API key or network access."""
 
+import os
 import shutil
 from collections.abc import Iterator
 from pathlib import Path
@@ -11,6 +12,10 @@ from app.main import app
 from app.sla import load_sla_hours
 
 PROJECT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+# Safety: blank the key before .env is read. load_dotenv() never overwrites a variable
+# that is already set, so no test can call OpenRouter even by mistake.
+os.environ["OPENROUTER_API_KEY"] = ""
 
 
 @pytest.fixture

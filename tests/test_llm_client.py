@@ -1,0 +1,119 @@
+"""OpenRouterClient tests with a stub SDK client: retries, usage log and cost. No network."""
+
+import asyncio
+import json
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import httpx2  # the openai SDK 3.x is built on httpx2, not httpx
+import openai
+import pytest
+
+from app.config import load_settings
+from app.llm_client import LLMError, OpenRouterClient, UsageLogger, estimate_cost
+
+
+def sdk_response(arguments: str = '{"a": 1}') -> SimpleNamespace:
+    """Looks like the openai SDK's ChatCompletion for a single tool call."""
+    call = SimpleNamespace(
+        id="call_1", function=SimpleNamespace(name="submit_triage", arguments=arguments)
+    )
+    message = SimpleNamespace(content=None, tool_calls=[call], refusal=None)
+    usage = SimpleNamespace(
+        prompt_tokens=1000,
+        completion_tokens=200,
+        prompt_tokens_details=SimpleNamespace(cached_tokens=0),
+    )
+    return SimpleNamespace(
+        choices=[SimpleNamespace(message=message, finish_reason="tool_calls")], usage=usage
+    )
+
+
+def rate_limit_error() -> openai.RateLimitError:
+    request = httpx2.Request("POST", "https://openrouter.test/chat/completions")
+    return openai.RateLimitError(
+        "rate limited", response=httpx2.Response(429, request=request), body=None
+    )
+
+
+class StubSDK:
+    """Stands in for AsyncOpenAI: `chat.completions.create` plays back outcomes."""
+
+    def __init__(self, *outcomes: Any) -> None:
+        self.outcomes = list(outcomes)
+        self.calls = 0
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+
+    async def _create(self, **request: Any) -> Any:
+        self.calls += 1
+        outcome = self.outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+
+def make_client(sdk: StubSDK, tmp_path: Path, key: str = "test-key") -> OpenRouterClient:
+    settings = replace(
+        load_settings(),
+        openrouter_api_key=key,
+        llm_model="test/model",
+        price_input_per_mtok=1.0,
+        price_output_per_mtok=5.0,
+        llm_max_attempts=3,
+    )
+    return OpenRouterClient(
+        settings,
+        UsageLogger(tmp_path / "usage_log.jsonl"),
+        backoff_seconds=0,
+        client=sdk,  # type: ignore[arg-type]
+    )
+
+
+def chat(client: OpenRouterClient) -> Any:
+    return asyncio.run(
+        client.chat([{"role": "user", "content": "hi"}], prompt_version="triage_v2", purpose="t")
+    )
+
+
+def test_estimate_cost() -> None:
+    # 1000 input at $1/M + 200 output at $5/M = 0.001 + 0.001
+    assert estimate_cost(1000, 200, 1.0, 5.0) == pytest.approx(0.002)
+
+
+def test_reply_is_converted_and_usage_logged(tmp_path: Path) -> None:
+    reply = chat(make_client(StubSDK(sdk_response()), tmp_path))
+    assert reply.tool_calls[0].arguments == '{"a": 1}'
+    assert (reply.input_tokens, reply.output_tokens) == (1000, 200)
+
+    record = json.loads((tmp_path / "usage_log.jsonl").read_text(encoding="utf-8"))
+    assert record["prompt_version"] == "triage_v2"
+    assert record["estimated_cost_usd"] == pytest.approx(0.002)
+    assert record["attempts"] == 1
+    assert "duration_ms" in record
+    # Privacy: the log holds numbers only, never the prompt or a key.
+    assert "hi" not in json.dumps(record)
+    assert "test-key" not in json.dumps(record)
+
+
+def test_rate_limit_is_retried_then_succeeds(tmp_path: Path) -> None:
+    sdk = StubSDK(rate_limit_error(), sdk_response())
+    chat(make_client(sdk, tmp_path))
+    assert sdk.calls == 2
+    record = json.loads((tmp_path / "usage_log.jsonl").read_text(encoding="utf-8"))
+    assert record["attempts"] == 2
+
+
+def test_gives_up_after_max_attempts(tmp_path: Path) -> None:
+    sdk = StubSDK(rate_limit_error(), rate_limit_error(), rate_limit_error())
+    with pytest.raises(LLMError, match="after 3 attempts"):
+        chat(make_client(sdk, tmp_path))
+    assert sdk.calls == 3
+
+
+def test_missing_key_raises_without_calling(tmp_path: Path) -> None:
+    sdk = StubSDK()
+    with pytest.raises(LLMError, match="must be set"):
+        chat(make_client(sdk, tmp_path, key=""))
+    assert sdk.calls == 0

@@ -22,6 +22,19 @@ def load_sla_hours(path: Path) -> dict[str, int]:
     return hours
 
 
+def load_priority_meanings(path: Path) -> dict[str, str]:
+    """Read sla_rules.json into {"P1": "Critical. Many people ...", ...} for the prompts."""
+    data = load_json(path)
+    if not isinstance(data, dict) or not isinstance(data.get("priorities"), dict):
+        raise DataFileError(f"{path.name} must have 'priorities'")
+    meanings: dict[str, str] = {}
+    for name, rule in data["priorities"].items():
+        if not isinstance(rule, dict) or not isinstance(rule.get("meaning"), str):
+            raise DataFileError(f"{path.name}: priority {name} needs a 'meaning'")
+        meanings[name] = rule["meaning"]
+    return meanings
+
+
 def calculate_sla_due(created_at: str, priority: str, sla_hours: dict[str, int]) -> str:
     """Return created_at + the priority's hours, as YYYY-MM-DD HH:MM.
 

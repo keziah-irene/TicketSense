@@ -43,6 +43,7 @@ TicketSense/
 ├── directory_service/      Second FastAPI app: employee directory
 ├── data/                   Synthetic starter files
 ├── output/                 Cleaned data, usage log, prompt test results
+├── scripts/                Live prompt evaluations (call OpenRouter, cost money)
 ├── tests/                  pytest suite (uses a fake LLM client)
 ├── docs/                   AI review log, concept note, screenshots
 ├── pyproject.toml          pytest settings
@@ -85,6 +86,8 @@ cp .env.example .env
 |----------|---------|
 | `OPENROUTER_API_KEY` | Your OpenRouter API key. Never commit it. |
 | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` |
+| `TRIAGE_PROMPT_VERSION` | `triage_v1` (default, chosen after evaluation) or `triage_v2` |
+| `LLM_TIMEOUT_SECONDS` / `LLM_MAX_ATTEMPTS` | Per-call timeout (default `30`) and attempts (default `3`) |
 | `LLM_MODEL` | OpenRouter model slug for a Claude model, e.g. `anthropic/claude-...` (see https://openrouter.ai/models) |
 | `DIRECTORY_BASE_URL` | Directory service URL (default `http://localhost:8001`) |
 | `DIRECTORY_TIMEOUT_SECONDS` | Timeout per directory call (default `2.0`) |
@@ -139,7 +142,7 @@ Interactive API docs:
 | GET | `/tickets` | Lists tickets, optional `status` filter | 200, 422 |
 | GET | `/tickets/{id}` | Shows one ticket | 200, 404 |
 | POST | `/tickets` | Creates a ticket | 201, 422 |
-| POST | `/tickets/{id}/triage` | Triages one ticket with Claude | 200, 404, 502 |
+| POST | `/tickets/{id}/triage` | Triages one ticket with Claude (optional `prompt_version`) | 200, 404, 502 |
 | POST | `/ask` | Answers a policy question | 200, 422, 502 |
 | GET | `/usage` | Shows total calls, tokens and estimated cost | 200 |
 
@@ -164,7 +167,14 @@ ruff format --check .
 mypy
 ```
 
-Live prompt evaluations (these call OpenRouter and cost money) are kept separate from the unit tests. Results are saved to `output/`.
+Live prompt evaluations call OpenRouter and cost money, so they are kept separate from the unit tests (which never use the key). Results are saved to `output/`:
+
+```bash
+python -m scripts.eval_triage                      # triage_v1 vs triage_v2 on triage_eval.csv
+python -m scripts.repeat_check T1001 triage_v1     # 5 runs at temperature 0 and 1
+```
+
+Results and the prompt choice are in [docs/prompt_evaluation.md](docs/prompt_evaluation.md). Every LLM call is logged to `output/usage_log.jsonl` (tokens, estimated cost, time, prompt version).
 
 ### Remaining lint / type findings
 
@@ -179,6 +189,7 @@ pytest shows one warning, `StarletteDeprecationWarning` from FastAPI's `TestClie
 ## Documentation
 
 - [docs/ai_review_log.md](docs/ai_review_log.md): review of AI-generated code
+- [docs/prompt_evaluation.md](docs/prompt_evaluation.md): triage prompt comparison, repeat check, choice
 - [docs/concept_note.md](docs/concept_note.md): design choices (prompting vs RAG, model choice, caching, batch)
 - [tasks.md](tasks.md): user stories and milestone checklist
 
