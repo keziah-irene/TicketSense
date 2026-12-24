@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "clock": "Resolution hours are clock hours (24x7), counted from the ticket's created time.",
+  "priorities": {
+    "P1": {
+      "meaning": "Critical. Many people cannot work, or there is a security risk such as compromised credentials.",
+      "resolution_hours": 4
+    },
+    "P2": {
+      "meaning": "High. One person cannot work and has no workaround.",
+      "resolution_hours": 24
+    },
+    "P3": {
+      "meaning": "Medium. Service is degraded or faulty, but a workaround exists and work can continue.",
+      "resolution_hours": 72
+    },
+    "P4": {
+      "meaning": "Low. A request or question with no impact on current work.",
+      "resolution_hours": 120
+    }
+  }
+}

@@ -6,10 +6,10 @@ Progress tracker built from the project brief (section 3: user stories, section 
 
 Branch: `milestone-1`
 
-- [ ] Set up Python, VS Code, Git, Claude Code and a virtual environment
-- [ ] Create the Git repository and README
-- [ ] Add `.gitignore` (including `.env`) and `.env.example` with empty values
-- [ ] Copy the starter files into `data/`
+- [x] Set up Python, VS Code, Git, Claude Code and a virtual environment
+- [x] Create the Git repository and README
+- [x] Add `.gitignore` (including `.env`) and `.env.example` with empty values
+- [x] Create the synthetic starter files in `data/` (no starter folder was supplied)
 - [ ] Complete one prompt, generate, run and review cycle with Claude Code; record it in `docs/ai_review_log.md`
 - [ ] Write the cleaning logic in **plain Python** (functions, lists, dicts, loops, `csv`, `json`)
   - [ ] Rule 1: trim spaces in all text fields; lowercase `channel`
