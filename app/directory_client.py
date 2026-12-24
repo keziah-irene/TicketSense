@@ -66,9 +66,14 @@ class DirectoryClient:
                     return DirectoryResult(status="unavailable")
 
                 if response.status_code == 200:
-                    return DirectoryResult(
-                        status="ok", employee=Employee.model_validate(response.json())
-                    )
+                    # A 200 with a broken body (not JSON, or wrong fields) must not crash triage.
+                    # ValueError covers both json.JSONDecodeError and pydantic ValidationError.
+                    try:
+                        employee = Employee.model_validate(response.json())
+                    except ValueError:
+                        logger.warning("Directory returned 200 with an invalid body")
+                        return DirectoryResult(status="unavailable")
+                    return DirectoryResult(status="ok", employee=employee)
                 if response.status_code == 404:
                     return DirectoryResult(status="not_found")
                 if response.status_code >= 500:

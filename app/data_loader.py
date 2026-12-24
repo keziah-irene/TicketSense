@@ -51,7 +51,15 @@ def read_csv_rows(path: Path) -> list[dict[str, str]]:
                 raise DataFileError(
                     f"{path.name} is missing required column(s): {', '.join(missing)}"
                 )
-            return list(reader)
+            rows = []
+            for row in reader:
+                # csv puts extra values under the key None; that would crash trim_row.
+                if None in row:
+                    raise DataFileError(
+                        f"{path.name} line {reader.line_num} has more fields than the header"
+                    )
+                rows.append(row)
+            return rows
     except FileNotFoundError:
         raise DataFileError(f"Data file not found: {path}") from None
 

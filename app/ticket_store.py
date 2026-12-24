@@ -1,10 +1,15 @@
 """In-memory ticket store: the one place that holds and changes tickets."""
 
+import logging
 from datetime import datetime
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from app.data_loader import OUTPUT_DATE_FORMAT, clean_tickets, read_csv_rows
 from app.models import Ticket, TicketCreate, TicketStatus
+
+logger = logging.getLogger(__name__)
 
 
 class TicketStore:
@@ -17,7 +22,16 @@ class TicketStore:
     def from_csv(cls, tickets_csv: Path) -> "TicketStore":
         """Load raw tickets.csv and run the Milestone 1 cleaning rules on it."""
         clean_rows, _rejected, _duplicates = clean_tickets(read_csv_rows(tickets_csv))
-        return cls([Ticket.model_validate(row) for row in clean_rows])
+        tickets = []
+        for row in clean_rows:
+            # One bad row (e.g. an unknown channel) must not stop the whole app starting.
+            try:
+                tickets.append(Ticket.model_validate(row))
+            except ValidationError as err:
+                logger.warning(
+                    "Skipping ticket %s: %d invalid field(s)", row.get("ticket_id"), err.error_count()
+                )
+        return cls(tickets)
 
     def list_tickets(self, status: TicketStatus | None = None) -> list[Ticket]:
         tickets = list(self._tickets.values())

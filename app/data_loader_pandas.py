@@ -26,6 +26,8 @@ def read_tickets_df(path: str) -> pd.DataFrame:
         df = pd.read_csv(path, dtype=str, keep_default_na=False)
     except FileNotFoundError:
         raise DataFileError(f"Data file not found: {path}") from None
+    except pd.errors.ParserError as err:
+        raise DataFileError(f"tickets.csv could not be parsed: {str(err).strip()}") from None
     missing = [col for col in REQUIRED_COLUMNS if col not in df.columns]
     if missing:
         raise DataFileError(f"tickets.csv is missing required column(s): {', '.join(missing)}")
