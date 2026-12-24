@@ -134,9 +134,7 @@ def clean_tickets(
             continue
         converted = parse_date(row["created_at"])
         if converted is None:
-            rejected_rows.append(
-                {**row, "reason": f"unreadable date: {row['created_at']}"}
-            )
+            rejected_rows.append({**row, "reason": f"unreadable date: {row['created_at']}"})
             continue
         row["created_at"] = converted
 
@@ -177,9 +175,7 @@ def run(data_dir: Path = DATA_DIR, output_dir: Path = OUTPUT_DIR) -> None:
     clean_rows, rejected_rows, duplicates = clean_tickets(raw_rows)
 
     write_csv(output_dir / "tickets_clean.csv", clean_rows, REQUIRED_COLUMNS)
-    write_csv(
-        output_dir / "tickets_rejected.csv", rejected_rows, REQUIRED_COLUMNS + ["reason"]
-    )
+    write_csv(output_dir / "tickets_rejected.csv", rejected_rows, REQUIRED_COLUMNS + ["reason"])
     print_summary(len(raw_rows), duplicates, len(rejected_rows), len(clean_rows))
 
 

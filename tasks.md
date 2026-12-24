@@ -59,9 +59,9 @@ Branch: `feature/M3`
   - [x] Directory timeout
   - [x] Directory 404
   - [x] Directory 503
-- [ ] Run `ruff` and `mypy`; fix the findings or explain any that remain in the README
-- [ ] AI review log with at least five entries (at least three showing a change made after review)
-- [ ] Fix one real bug through the full workflow: reproduce, isolate, fix, add a regression test
+- [x] Run `ruff` and `mypy`; fix the findings or explain any that remain in the README
+- [x] AI review log with at least five entries (at least three showing a change made after review)
+- [x] Fix one real bug through the full workflow: reproduce, isolate, fix, add a regression test
 
 **Checkpoint:** all tests pass from a fresh clone by following the README.
 

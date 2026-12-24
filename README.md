@@ -160,14 +160,19 @@ The unit tests use a fake LLM client. They need no OpenRouter key and cost nothi
 ```bash
 pytest -v
 ruff check .
-mypy app directory_service
+ruff format --check .
+mypy
 ```
 
 Live prompt evaluations (these call OpenRouter and cost money) are kept separate from the unit tests. Results are saved to `output/`.
 
 ### Remaining lint / type findings
 
-_None yet. Any finding left unfixed will be listed here with the reason._
+None. `ruff check`, `ruff format --check` and `mypy` (strict mode) all pass. Settings are in `pyproject.toml`.
+
+Fixed during Milestone 3: three `str, Enum` classes changed to `StrEnum` (ruff UP042) and two over-long lines.
+
+pytest shows one warning, `StarletteDeprecationWarning` from FastAPI's `TestClient`. It comes from the library, not from this project's code, and does not affect the results.
 
 ---
 

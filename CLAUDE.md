@@ -81,7 +81,8 @@ uvicorn directory_service.main:app --port 8001 --reload  # directory service
 uvicorn app.main:app --port 8000 --reload                # main app
 pytest -v
 ruff check .
-mypy app directory_service
+ruff format --check .
+mypy                                                     # strict, config in pyproject.toml
 ```
 
 ## Documentation to keep current
