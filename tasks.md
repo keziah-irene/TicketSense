@@ -49,16 +49,16 @@ Branch: `feature/M2`
 
 Branch: `feature/M3`
 
-- [ ] At least 15 pytest tests
-  - [ ] At least two fixtures
-  - [ ] At least one parametrized test
-- [ ] Coverage
-  - [ ] Cleaning rules
-  - [ ] Endpoint status codes
-  - [ ] SLA calculation
-  - [ ] Directory timeout
-  - [ ] Directory 404
-  - [ ] Directory 503
+- [x] At least 15 pytest tests
+  - [x] At least two fixtures
+  - [x] At least one parametrized test
+- [x] Coverage
+  - [x] Cleaning rules
+  - [x] Endpoint status codes
+  - [x] SLA calculation
+  - [x] Directory timeout
+  - [x] Directory 404
+  - [x] Directory 503
 - [ ] Run `ruff` and `mypy`; fix the findings or explain any that remain in the README
 - [ ] AI review log with at least five entries (at least three showing a change made after review)
 - [ ] Fix one real bug through the full workflow: reproduce, isolate, fix, add a regression test

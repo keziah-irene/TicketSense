@@ -34,6 +34,7 @@ TicketSense/
 │   ├── data_loader.py      Ticket cleaning (plain Python)
 │   ├── data_loader_pandas.py Ticket cleaning (pandas) + comparison with plain Python
 │   ├── ticket_store.py     In-memory ticket store (TicketStore class)
+│   ├── sla.py              SLA due time from sla_rules.json
 │   ├── directory_client.py httpx client for the directory service
 │   ├── llm_client.py       OpenRouter client (openai SDK), retries, usage logging
 │   ├── triage.py           Ticket triage logic
@@ -44,6 +45,7 @@ TicketSense/
 ├── output/                 Cleaned data, usage log, prompt test results
 ├── tests/                  pytest suite (uses a fake LLM client)
 ├── docs/                   AI review log, concept note, screenshots
+├── pyproject.toml          pytest settings
 ├── requirements.txt
 └── .env.example
 ```
