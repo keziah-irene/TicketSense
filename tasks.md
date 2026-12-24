@@ -13,7 +13,7 @@ Branch: `milestone-1`
 - [x] Write the cleaning logic in **plain Python** (functions, lists, dicts, loops, `csv`, `json`)
 - [x] Write `output/tickets_clean.csv` and `output/tickets_rejected.csv` (with a reason column)
 - [x] Raise clear errors for a missing file, a missing column and broken JSON
-- [ ] Trace one failing row with the VS Code debugger; save a screenshot and a two-line explanation of the traceback
+- [x] Trace one failing row with the VS Code debugger; save a screenshot and a two-line explanation of the traceback
 
 **Checkpoint:** both output files are created, and I can explain every rejected row.
 
