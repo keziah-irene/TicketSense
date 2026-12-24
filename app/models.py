@@ -1,8 +1,9 @@
 """Pydantic models for tickets, employees and API responses."""
 
 from enum import StrEnum
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 
 class TicketStatus(StrEnum):
@@ -57,3 +58,48 @@ class Employee(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str = "ok"
+
+
+# ---------- Triage ----------
+
+
+class Category(StrEnum):
+    HARDWARE = "Hardware"
+    SOFTWARE = "Software"
+    ACCESS = "Access"
+    NETWORK = "Network"
+    HR_QUERY = "HR Query"
+
+
+class TriageSuggestion(BaseModel):
+    """The part Claude produces. Validated before the code trusts any of it."""
+
+    # extra="forbid": an invented field is a validation error, not silently ignored.
+    model_config = ConfigDict(extra="forbid")
+
+    category: Category
+    # Checked against the priorities in sla_rules.json by the triage code (not hard-coded).
+    priority: str
+    summary: str = Field(min_length=1, max_length=200)
+    reason: str = Field(min_length=1, max_length=500)
+    # StrictBool: the string "false" is rejected, only a real true/false is accepted.
+    needs_human: StrictBool
+
+
+class EmployeeSummary(BaseModel):
+    name: str
+    department: str
+
+
+class TriageResponse(BaseModel):
+    """Full triage result: Claude's suggestion plus the fields the code calculates."""
+
+    ticket_id: str
+    category: Category
+    priority: str
+    summary: str
+    reason: str
+    needs_human: bool
+    sla_due: str
+    employee: EmployeeSummary | None
+    directory_status: Literal["ok", "not_found", "unavailable"]
