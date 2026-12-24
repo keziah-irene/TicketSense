@@ -11,3 +11,6 @@ pytest==9.2.0
 ruff==0.17.8
 mypy==2.5.0
 pandas-stubs==3.1.2.261202
+
+# Milestone 4: LLM via OpenRouter (OpenAI-compatible API)
+openai==3.76.1

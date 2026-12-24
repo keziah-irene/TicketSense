@@ -48,6 +48,9 @@ class Settings:
     directory_max_attempts: int
     price_input_per_mtok: float
     price_output_per_mtok: float
+    llm_timeout_seconds: float
+    llm_max_attempts: int
+    triage_prompt_version: str
     data_dir: Path
     output_dir: Path
 
@@ -64,6 +67,9 @@ def load_settings() -> Settings:
         directory_max_attempts=_get_int("DIRECTORY_MAX_ATTEMPTS", 3),
         price_input_per_mtok=_get_float("PRICE_INPUT_PER_MTOK", 0.0),
         price_output_per_mtok=_get_float("PRICE_OUTPUT_PER_MTOK", 0.0),
+        llm_timeout_seconds=_get_float("LLM_TIMEOUT_SECONDS", 30.0),
+        llm_max_attempts=_get_int("LLM_MAX_ATTEMPTS", 3),
+        triage_prompt_version=_get_str("TRIAGE_PROMPT_VERSION", "triage_v1"),
         data_dir=PROJECT_ROOT / "data",
         output_dir=PROJECT_ROOT / "output",
     )
