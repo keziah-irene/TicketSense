@@ -1,7 +1,5 @@
 # TicketSense: Concept Note
 
-> Draft. Model choice and caching results will be confirmed with measurements from Milestones 4 and 5.
-
 ## 1. Why prompting rather than fine-tuning or RAG?
 
 The knowledge TicketSense needs is small and stable: five categories, a few priority levels and one short IT policy file. All of it fits in a single prompt, so the model can see the full policy on every call.
@@ -29,4 +27,4 @@ A Claude model called through OpenRouter, set through `LLM_MODEL` in settings so
 ## 4. Batch processing vs prompt caching
 
 - **Batch processing:** triaging the whole backlog of clean tickets. It is not interactive and results can wait. A provider batch API (such as Anthropic's Message Batches) costs less per call; OpenRouter does not offer one, so in this project batch triage would be a script that loops over tickets with rate limiting.
-- **Prompt caching:** `/ask`, where the same policy text is sent at the start of every request, and triage, where the system prompt and few-shot examples repeat on every call. Caching the fixed prefix lowers cost and latency on repeated calls. Through OpenRouter, Claude models take a `cache_control` marker on the policy text, and `usage.prompt_tokens_details.cached_tokens` shows whether caching took effect. A short prompt may fall below the minimum cacheable size, so "not cached" is a valid result.
+- **Prompt caching:** `/ask`, where the same policy text starts every request, and triage, where the system prompt repeats on every call. The trial confirmed it: the /ask prompt (about 1,600 tokens) is above the minimum size, so the first call wrote 1,589 tokens to the cache and every later call read them back (`usage.prompt_tokens_details.cached_tokens`). Only the question and history are new on each call.

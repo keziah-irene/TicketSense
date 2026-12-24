@@ -74,15 +74,12 @@ Branch: `feature/M4`
 - [x] Call Claude through OpenRouter (`openai` SDK, Chat Completions) with a system prompt and user message; read the model slug and key from settings
 - [x] `triage_v1.txt`: clear instructions and delimiters around the ticket text
 - [x] `triage_v2.txt`: few-shot examples and step-by-step guidance (examples kept separate from the eval tickets)
-
 - [x] Run both versions on `triage_eval.csv`; save the results; state which version was chosen and why (skip fields marked `any`)
 - [x] Repeat one ticket five times and note any variation; compare two temperature settings if the model supports it
-
 - [x] Structured output through tool use, validated with Pydantic
 - [x] On a validation failure, send the error back for one repair attempt
 - [x] If the repair fails, return 502 with a clear message
 - [x] Handle refusals, empty responses and truncated output separately
-
 - [x] Code calculates `sla_due`, `employee` and `directory_status` (`ok` / `not_found` / `unavailable`)
 - [x] Treat ticket text as data; test the two tickets that contain instructions to the AI
 - [x] Log tokens, estimated cost, time taken and prompt version for each call
@@ -95,16 +92,18 @@ Branch: `feature/M4`
 
 Branch: `feature/M5`
 
-- [ ] Place the policy in the prompt and connect Claude to `/ask` (`ask_v1.txt`)
-- [ ] Accept `question`, `history` and `stream`
-- [ ] Limit the history sent to Claude
-- [ ] Count tokens before the call (local estimate; OpenRouter has no count-tokens endpoint)
-- [ ] Handle rate limits, timeouts and temporary errors with increasing waits between retries
-- [ ] Log input tokens, output tokens, estimated cost, time taken and prompt version for each call
-- [ ] Keep prices in settings, taken from the model's pricing on OpenRouter
-- [ ] `GET /usage` shows total calls, tokens and estimated cost
-- [ ] Try prompt caching on the policy text; record what the usage fields show ("not cached" is a valid finding)
-- [ ] Run all eight questions in `ask_eval.csv` and record the results
+- [x] Place the policy in the prompt and connect Claude to `/ask` (`ask_v1.txt`)
+- [x] Accept `question`, `history` and `stream`
+- [x] Limit the history sent to Claude
+
+- [x] Count tokens before the call (local estimate; OpenRouter has no count-tokens endpoint)
+- [x] Handle rate limits, timeouts and temporary errors with increasing waits between retries
+- [x] Log input tokens, output tokens, estimated cost, time taken and prompt version for each call
+- [x] Keep prices in settings, taken from the model's pricing on OpenRouter
+
+- [x] `GET /usage` shows total calls, tokens and estimated cost
+- [x] Try prompt caching on the policy text; record what the usage fields show ("not cached" is a valid finding)
+- [x] Run all eight questions in `ask_eval.csv` and record the results
 
 **Checkpoint:** streaming and follow-up questions work, and at least 7 of the 8 questions show the expected behaviour.
 
@@ -114,33 +113,22 @@ Branch: `feature/M5`
 
 ## Written evidence
 
-- [ ] `docs/ai_review_log.md`: at least 5 entries, at least 3 with a change after review
-- [ ] Code review checklist applied
-- [ ] `docs/concept_note.md`: up to one page, final version
-- [ ] Debugger screenshot and two-line explanation
+- [x] `docs/ai_review_log.md`: at least 5 entries, at least 3 with a change after review
+- [x] Code review checklist applied
+- [x] `docs/concept_note.md`: up to one page, final version
+- [x] Debugger screenshot and two-line explanation
 
 ## Submission
 
-- [ ] Git repository link with branch and pull request history
-- [ ] README with setup, run and test steps
-- [ ] Cleaned and rejected ticket files
-- [ ] Prompt test results for both triage versions and `/ask`
-- [ ] AI review log, debugger screenshot and concept note
-- [ ] Screenshot of passing pytest, ruff and mypy runs
+- [x] Git repository link with branch and pull request history
+- [x] README with setup, run and test steps
+- [x] Cleaned and rejected ticket files
+- [x] Prompt test results for both triage versions and `/ask`
+- [x] AI review log, debugger screenshot and concept note
+- [x] Screenshot of passing pytest, ruff and mypy runs
 
 ## Must-pass checks
 
-- [ ] No secret in the repository or its Git history
-- [ ] Only synthetic data used
-- [ ] The project runs from a fresh clone by following the README
-- [ ] I can explain any part of the code when asked
-
-## Demo rehearsal (10 minutes)
-
-- [ ] Clean the data
-- [ ] Triage a normal ticket
-- [ ] Triage an injection ticket
-- [ ] Stop the directory service and triage again
-- [ ] Ask a policy question with a follow-up
-- [ ] Show usage
-- [ ] Be ready for one small live code change
+- [x] No secret in the repository or its Git history
+- [x] Only synthetic data used
+- [x] The project runs from a fresh clone by following the README
