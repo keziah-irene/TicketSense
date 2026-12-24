@@ -31,7 +31,9 @@ TicketSense/
 │   ├── main.py             API routes
 │   ├── models.py           Pydantic models
 │   ├── config.py           Settings dataclass (reads .env)
-│   ├── data_loader.py      Ticket cleaning (plain Python + pandas)
+│   ├── data_loader.py      Ticket cleaning (plain Python)
+│   ├── data_loader_pandas.py Ticket cleaning (pandas) + comparison with plain Python
+│   ├── ticket_store.py     In-memory ticket store (TicketStore class)
 │   ├── directory_client.py httpx client for the directory service
 │   ├── llm_client.py       OpenRouter client (openai SDK), retries, usage logging
 │   ├── triage.py           Ticket triage logic
@@ -82,7 +84,9 @@ cp .env.example .env
 | `OPENROUTER_API_KEY` | Your OpenRouter API key. Never commit it. |
 | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` |
 | `LLM_MODEL` | OpenRouter model slug for a Claude model, e.g. `anthropic/claude-...` (see https://openrouter.ai/models) |
-| `DIRECTORY_BASE_URL` | Directory service URL, e.g. `http://localhost:8001` |
+| `DIRECTORY_BASE_URL` | Directory service URL (default `http://localhost:8001`) |
+| `DIRECTORY_TIMEOUT_SECONDS` | Timeout per directory call (default `2.0`) |
+| `DIRECTORY_MAX_ATTEMPTS` | Attempts per directory call (default `3`) |
 | `PRICE_INPUT_PER_MTOK` / `PRICE_OUTPUT_PER_MTOK` | Prices in USD per million tokens, from the model's page on OpenRouter |
 
 ---
@@ -97,6 +101,12 @@ python -m app.data_loader
 
 Writes `output/tickets_clean.csv` and `output/tickets_rejected.csv`, and prints a summary of rows read, duplicates removed, rows rejected and rows kept.
 
+To confirm the pandas version gives the same result:
+
+```bash
+python -m app.data_loader_pandas
+```
+
 **2. Start the directory service** (terminal 1)
 
 ```bash
@@ -108,6 +118,8 @@ uvicorn directory_service.main:app --port 8001 --reload
 ```bash
 uvicorn app.main:app --port 8000 --reload
 ```
+
+The main app loads and cleans `data/tickets.csv` at start-up. Tickets created with `POST /tickets` are kept in memory only and are lost on restart.
 
 Interactive API docs:
 - Main app: http://localhost:8000/docs

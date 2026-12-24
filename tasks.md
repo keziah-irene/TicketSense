@@ -4,7 +4,7 @@ Progress tracker built from the project brief (section 3: user stories, section 
 
 ## Milestone 1: Set up and clean the data (Topics 1, 2)
 
-Branch: `milestone-1`
+Branch: `feature/M1`
 
 - [x] Set up Python, VS Code, Git, Claude Code and a virtual environment
 - [x] Create the Git repository and README
@@ -21,25 +21,25 @@ Branch: `milestone-1`
 
 ## Milestone 2: Structure, models and APIs (Topics 3, 4)
 
-Branch: `milestone-2`
+Branch: `feature/M2`
 
-- [ ] Organise the code into modules and a package, with type hints throughout
-- [ ] Settings dataclass in `app/config.py` (reads `.env`)
-- [ ] Pydantic models for tickets and responses in `app/models.py`
-- [ ] At least one class with a clear responsibility (e.g. ticket store, directory client)
-- [ ] Rebuild the cleaning step in **pandas**; confirm it gives the same result as the plain Python version
-- [ ] Ticket endpoints
-  - [ ] `GET /health` → 200
-  - [ ] `GET /tickets` with optional status filter → 200, 422
-  - [ ] `GET /tickets/{id}` → 200, 404
-  - [ ] `POST /tickets` → 201, 422
-- [ ] Directory service (`directory_service/main.py`)
-  - [ ] `GET /employees/{id}` reads `employees.json` → 200, 404
-  - [ ] `simulate=slow` option
-  - [ ] `simulate=error` option → 503
-- [ ] Check both apps in the automatic docs page (`/docs`)
-- [ ] Directory client with httpx: timeout, up to 3 attempts, retry timeouts and 5xx, **no retry on 404**
-- [ ] One branch per milestone; Claude Code drafts commit messages and the PR description, then I edit them
+- [x] Organise the code into modules and a package, with type hints throughout
+- [x] Settings dataclass in `app/config.py` (reads `.env`)
+- [x] Pydantic models for tickets and responses in `app/models.py`
+- [x] At least one class with a clear responsibility (e.g. ticket store, directory client)
+- [x] Rebuild the cleaning step in **pandas**; confirm it gives the same result as the plain Python version
+- [x] Ticket endpoints
+  - [x] `GET /health` → 200
+  - [x] `GET /tickets` with optional status filter → 200, 422
+  - [x] `GET /tickets/{id}` → 200, 404
+  - [x] `POST /tickets` → 201, 422
+- [x] Directory service (`directory_service/main.py`)
+  - [x] `GET /employees/{id}` reads `employees.json` → 200, 404
+  - [x] `simulate=slow` option
+  - [x] `simulate=error` option → 503
+- [x] Check both apps in the automatic docs page (`/docs`)
+- [x] Directory client with httpx: timeout, up to 3 attempts, retry timeouts and 5xx, **no retry on 404**
+- [x] One branch per milestone; Claude Code drafts commit messages and the PR description, then I edit them
 
 **Checkpoint:** the endpoints return the right status codes, and at least one pull request has been reviewed by a peer.
 
@@ -47,7 +47,7 @@ Branch: `milestone-2`
 
 ## Milestone 3: Test and review (Topic 5)
 
-Branch: `milestone-3`
+Branch: `feature/M3`
 
 - [ ] At least 15 pytest tests
   - [ ] At least two fixtures
@@ -69,7 +69,7 @@ Branch: `milestone-3`
 
 ## Milestone 4: Claude triage (Topics 6, 7, 8)
 
-Branch: `milestone-4`
+Branch: `feature/M4`
 
 - [ ] Call Claude through OpenRouter (`openai` SDK, Chat Completions) with a system prompt and user message; read the model slug and key from settings
 - [ ] `triage_v1.txt`: clear instructions and delimiters around the ticket text
@@ -90,7 +90,7 @@ Branch: `milestone-4`
 
 ## Milestone 5: The /ask assistant (Topic 9)
 
-Branch: `milestone-5`
+Branch: `feature/M5`
 
 - [ ] Place the policy in the prompt and connect Claude to `/ask` (`ask_v1.txt`)
 - [ ] Accept `question`, `history` and `stream`

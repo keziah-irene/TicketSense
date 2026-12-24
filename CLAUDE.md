@@ -26,7 +26,7 @@ Full requirements: `tasks.md` (user stories and milestones). Work is done **task
 - **API key only in `.env`.** Never hard-code keys. Never print or log the key. `.env.example` keeps empty values.
 - **The trainee owns every line.** Keep code simple and readable; prefer plain constructs over clever ones. Explain non-obvious choices briefly so the trainee can defend them in the demo.
 - **Do not jump ahead.** Implement only the task asked for. Milestone 1 cleaning must be **plain Python** (`csv`, `json`, loops); pandas comes in Milestone 2.
-- Do not commit or push unless asked. Use one branch per milestone (`milestone-1`, `milestone-2`, ...).
+- Do not commit or push unless asked. Use one branch per milestone (`feature/M1` to `feature/M5`).
 
 ## Core design rule
 
@@ -76,6 +76,7 @@ Categories: `Hardware`, `Software`, `Access`, `Network`, `HR Query`. Priorities 
 
 ```bash
 python -m app.data_loader                                # clean data
+python -m app.data_loader_pandas                         # compare pandas vs plain Python
 uvicorn directory_service.main:app --port 8001 --reload  # directory service
 uvicorn app.main:app --port 8000 --reload                # main app
 pytest -v
