@@ -1,0 +1,172 @@
+# TicketSense
+
+An AI help desk assistant built with Python, FastAPI and Claude (accessed through [OpenRouter](https://openrouter.ai)).
+
+TicketSense cleans raw help desk ticket data, uses Claude to triage each ticket into a validated structure, and answers employee questions from a single IT policy file. **Claude suggests, the code validates**, and unclear or suspicious tickets are sent to a person.
+
+> LevelShift trainee mini project. Only the supplied synthetic data is used.
+
+---
+
+## Features
+
+| Story | Feature |
+|-------|---------|
+| US1 | Data loader cleans `tickets.csv` into `tickets_clean.csv` and `tickets_rejected.csv` (with a reason for each rejected row) |
+| US2 | List, view and create tickets through the REST API |
+| US3 | Claude triage returns category, priority, summary and reason; the code calculates the SLA due time |
+| US4 | Vague tickets and prompt-injection attempts return `needs_human: true` |
+| US5 | Employee details come from a separate directory service; triage still works when it is slow or down |
+| US6 | `/ask` answers only from `it_policy.txt`, names the section, and says when the policy does not cover the question |
+| US7 | `/ask` supports follow-up questions (history) and streaming |
+| US8 | Every Claude call logs tokens, estimated cost, time taken and prompt version; `/usage` shows the totals |
+
+---
+
+## Project structure
+
+```
+TicketSense/
+├── app/                    Main FastAPI application
+│   ├── main.py             API routes
+│   ├── models.py           Pydantic models
+│   ├── config.py           Settings dataclass (reads .env)
+│   ├── data_loader.py      Ticket cleaning (plain Python + pandas)
+│   ├── directory_client.py httpx client for the directory service
+│   ├── llm_client.py       OpenRouter client (openai SDK), retries, usage logging
+│   ├── triage.py           Ticket triage logic
+│   ├── ask.py              Policy Q&A logic
+│   └── prompts/            Versioned prompts (triage_v1, triage_v2, ask_v1)
+├── directory_service/      Second FastAPI app: employee directory
+├── data/                   Synthetic starter files
+├── output/                 Cleaned data, usage log, prompt test results
+├── tests/                  pytest suite (uses a fake LLM client)
+├── docs/                   AI review log, concept note, screenshots
+├── requirements.txt
+└── .env.example
+```
+
+---
+
+## Prerequisites
+
+- Python 3.11 or later
+- Git
+- An OpenRouter API key from https://openrouter.ai/keys (needed only for live LLM calls, not for the tests)
+
+---
+
+## Setup
+
+```bash
+git clone <repo-url>
+cd TicketSense
+
+python -m venv .venv
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+# macOS / Linux
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+Create your environment file and fill in the values:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Purpose |
+|----------|---------|
+| `OPENROUTER_API_KEY` | Your OpenRouter API key. Never commit it. |
+| `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` |
+| `LLM_MODEL` | OpenRouter model slug for a Claude model, e.g. `anthropic/claude-...` (see https://openrouter.ai/models) |
+| `DIRECTORY_BASE_URL` | Directory service URL, e.g. `http://localhost:8001` |
+| `PRICE_INPUT_PER_MTOK` / `PRICE_OUTPUT_PER_MTOK` | Prices in USD per million tokens, from the model's page on OpenRouter |
+
+---
+
+## Run
+
+**1. Clean the data**
+
+```bash
+python -m app.data_loader
+```
+
+Writes `output/tickets_clean.csv` and `output/tickets_rejected.csv`, and prints a summary of rows read, duplicates removed, rows rejected and rows kept.
+
+**2. Start the directory service** (terminal 1)
+
+```bash
+uvicorn directory_service.main:app --port 8001 --reload
+```
+
+**3. Start the main app** (terminal 2)
+
+```bash
+uvicorn app.main:app --port 8000 --reload
+```
+
+Interactive API docs:
+- Main app: http://localhost:8000/docs
+- Directory service: http://localhost:8001/docs
+
+---
+
+## API endpoints
+
+### Main app
+
+| Method | Path | Purpose | Status codes |
+|--------|------|---------|--------------|
+| GET | `/health` | Confirms the app is running | 200 |
+| GET | `/tickets` | Lists tickets, optional `status` filter | 200, 422 |
+| GET | `/tickets/{id}` | Shows one ticket | 200, 404 |
+| POST | `/tickets` | Creates a ticket | 201, 422 |
+| POST | `/tickets/{id}/triage` | Triages one ticket with Claude | 200, 404, 502 |
+| POST | `/ask` | Answers a policy question | 200, 422, 502 |
+| GET | `/usage` | Shows total calls, tokens and estimated cost | 200 |
+
+### Directory service
+
+| Method | Path | Purpose | Status codes |
+|--------|------|---------|--------------|
+| GET | `/employees/{id}` | Returns one employee from `employees.json` | 200, 404 |
+| GET | `/employees/{id}?simulate=slow` | Responds slowly, to test timeouts | 200 |
+| GET | `/employees/{id}?simulate=error` | Fails, to test retries | 503 |
+
+---
+
+## Test and quality checks
+
+The unit tests use a fake LLM client. They need no OpenRouter key and cost nothing.
+
+```bash
+pytest -v
+ruff check .
+mypy app directory_service
+```
+
+Live prompt evaluations (these call OpenRouter and cost money) are kept separate from the unit tests. Results are saved to `output/`.
+
+### Remaining lint / type findings
+
+_None yet. Any finding left unfixed will be listed here with the reason._
+
+---
+
+## Documentation
+
+- [docs/ai_review_log.md](docs/ai_review_log.md): review of AI-generated code
+- [docs/concept_note.md](docs/concept_note.md): design choices (prompting vs RAG, model choice, caching, batch)
+- [tasks.md](tasks.md): user stories and milestone checklist
+
+---
+
+## Security
+
+- The API key lives only in `.env`, which is listed in `.gitignore`.
+- `.env.example` is committed with empty values.
+- Only the supplied synthetic data is used. No client data, employee data or secrets go into prompts, files or commits.
