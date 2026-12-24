@@ -117,3 +117,58 @@ def test_missing_key_raises_without_calling(tmp_path: Path) -> None:
     with pytest.raises(LLMError, match="must be set"):
         chat(make_client(sdk, tmp_path, key=""))
     assert sdk.calls == 0
+
+
+class StubStream:
+    """Async iterator of stream chunks, like the SDK's AsyncStream."""
+
+    def __init__(self, chunks: list[Any]) -> None:
+        self.chunks = chunks
+
+    def __aiter__(self) -> "StubStream":
+        return self
+
+    async def __anext__(self) -> Any:
+        if not self.chunks:
+            raise StopAsyncIteration
+        return self.chunks.pop(0)
+
+
+def text_chunk(text: str | None, finish_reason: str | None = None) -> SimpleNamespace:
+    delta = SimpleNamespace(content=text)
+    return SimpleNamespace(
+        choices=[SimpleNamespace(delta=delta, finish_reason=finish_reason)], usage=None
+    )
+
+
+def test_stream_yields_text_and_logs_usage(tmp_path: Path) -> None:
+    usage_chunk = SimpleNamespace(
+        choices=[],
+        usage=SimpleNamespace(
+            prompt_tokens=1300,
+            completion_tokens=30,
+            prompt_tokens_details=SimpleNamespace(cached_tokens=0, cache_write_tokens=0),
+        ),
+    )
+    stream = StubStream(
+        [text_chunk("Every "), text_chunk("90 days."), text_chunk(None, "stop"), usage_chunk]
+    )
+    client = make_client(StubSDK(stream), tmp_path)
+
+    async def collect() -> list[str]:
+        return [
+            piece
+            async for piece in client.stream_chat(
+                [{"role": "user", "content": "hi"}],
+                prompt_version="ask_v1",
+                purpose="ask_stream",
+                estimated_input_tokens=1250,
+            )
+        ]
+
+    assert asyncio.run(collect()) == ["Every ", "90 days."]
+    record = json.loads((tmp_path / "usage_log.jsonl").read_text(encoding="utf-8"))
+    assert record["purpose"] == "ask_stream"
+    assert (record["input_tokens"], record["output_tokens"]) == (1300, 30)
+    assert record["estimated_input_tokens"] == 1250
+    assert record["finish_reason"] == "stop"
