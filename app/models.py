@@ -103,3 +103,48 @@ class TriageResponse(BaseModel):
     sla_due: str
     employee: EmployeeSummary | None
     directory_status: Literal["ok", "not_found", "unavailable"]
+
+
+# ---------- /ask ----------
+
+
+class ChatTurn(BaseModel):
+    """One earlier message in the conversation."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class AskRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    question: str = Field(
+        min_length=1, max_length=1000, examples=["How often do I have to change my password?"]
+    )
+    history: list[ChatTurn] = Field(default_factory=list, max_length=50)
+    stream: bool = False
+
+
+class AskResponse(BaseModel):
+    answer: str
+    sections: list[str] = Field(description="Policy sections named in the answer")
+    covered: bool = Field(description="False when the policy does not cover the question")
+    prompt_version: str
+
+
+# ---------- /usage ----------
+
+
+class UsageTotals(BaseModel):
+    calls: int
+    input_tokens: int
+    output_tokens: int
+    cached_tokens: int
+    estimated_cost_usd: float
+
+
+class UsageResponse(UsageTotals):
+    average_duration_ms: int
+    by_prompt_version: dict[str, UsageTotals]

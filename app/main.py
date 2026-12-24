@@ -6,11 +6,22 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi.responses import StreamingResponse
 
+from app.ask import AskConfig, AskError, ask, ask_stream, load_ask_prompt
 from app.config import load_settings
 from app.directory_client import DirectoryClient
 from app.llm_client import ChatModel, LLMError, OpenRouterClient, UsageLogger
-from app.models import HealthResponse, Ticket, TicketCreate, TicketStatus, TriageResponse
+from app.models import (
+    AskRequest,
+    AskResponse,
+    HealthResponse,
+    Ticket,
+    TicketCreate,
+    TicketStatus,
+    TriageResponse,
+    UsageResponse,
+)
 from app.sla import load_priority_meanings, load_sla_hours
 from app.ticket_store import TicketStore
 from app.triage import TriageConfig, TriageError, triage_ticket
@@ -30,7 +41,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         priority_meanings=load_priority_meanings(sla_file),
         prompt_version=settings.triage_prompt_version,
     )
-    app.state.llm = OpenRouterClient(settings, UsageLogger(settings.output_dir / "usage_log.jsonl"))
+    app.state.usage_logger = UsageLogger(settings.output_dir / "usage_log.jsonl")
+    app.state.llm = OpenRouterClient(settings, app.state.usage_logger)
+    app.state.ask_config = AskConfig(
+        system_prompt=load_ask_prompt(settings.data_dir / "it_policy.txt"),
+        max_history_messages=settings.ask_max_history_messages,
+    )
     app.state.directory = DirectoryClient(
         settings.directory_base_url,
         timeout_seconds=settings.directory_timeout_seconds,
@@ -42,7 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="TicketSense",
     description="AI help desk assistant: tickets, triage and policy answers.",
-    version="0.4.0",
+    version="0.5.0",
     lifespan=lifespan,
 )
 
@@ -70,10 +86,22 @@ def get_triage_config(request: Request) -> TriageConfig:
     return config
 
 
+def get_ask_config(request: Request) -> AskConfig:
+    config: AskConfig = request.app.state.ask_config
+    return config
+
+
+def get_usage_logger(request: Request) -> UsageLogger:
+    usage_logger: UsageLogger = request.app.state.usage_logger
+    return usage_logger
+
+
 StoreDep = Annotated[TicketStore, Depends(get_store)]
 LLMDep = Annotated[ChatModel, Depends(get_llm)]
 DirectoryDep = Annotated[DirectoryClient, Depends(get_directory)]
 TriageConfigDep = Annotated[TriageConfig, Depends(get_triage_config)]
+AskConfigDep = Annotated[AskConfig, Depends(get_ask_config)]
+UsageLoggerDep = Annotated[UsageLogger, Depends(get_usage_logger)]
 
 
 @app.get("/health", response_model=HealthResponse, tags=["system"])
@@ -153,3 +181,49 @@ async def triage(
         raise HTTPException(
             status_code=502, detail={"error": "llm_unavailable", "message": str(err)}
         ) from None
+
+
+@app.post(
+    "/ask",
+    response_model=AskResponse,
+    responses={
+        200: {
+            "description": "JSON answer, or plain text streamed in pieces when stream=true",
+            "content": {"text/plain": {}},
+        },
+        502: {"description": "Claude was unavailable or returned an empty or cut-off answer"},
+    },
+    tags=["ask"],
+)
+async def ask_policy(
+    body: AskRequest, llm: LLMDep, config: AskConfigDep
+) -> AskResponse | StreamingResponse:
+    """Answer a question from it_policy.txt only. Send earlier turns in `history`."""
+    if not body.stream:
+        try:
+            return await ask(llm, body.question, body.history, config)
+        except (AskError, LLMError) as err:
+            raise HTTPException(status_code=502, detail=str(err)) from None
+
+    chunks = ask_stream(llm, body.question, body.history, config)
+    # Wait for the first piece before replying: errors that happen before any text
+    # is sent can still become a proper 502 instead of a broken 200 stream.
+    try:
+        first = await anext(chunks)
+    except LLMError as err:
+        raise HTTPException(status_code=502, detail=str(err)) from None
+    except StopAsyncIteration:
+        raise HTTPException(status_code=502, detail="Claude returned an empty answer.") from None
+
+    async def body_stream() -> AsyncIterator[str]:
+        yield first
+        async for chunk in chunks:
+            yield chunk
+
+    return StreamingResponse(body_stream(), media_type="text/plain; charset=utf-8")
+
+
+@app.get("/usage", response_model=UsageResponse, tags=["system"])
+def usage(usage_logger: UsageLoggerDep) -> UsageResponse:
+    """Total LLM calls, tokens and estimated cost, overall and per prompt version."""
+    return UsageResponse.model_validate(usage_logger.totals())

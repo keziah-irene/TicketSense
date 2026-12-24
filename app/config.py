@@ -51,6 +51,7 @@ class Settings:
     llm_timeout_seconds: float
     llm_max_attempts: int
     triage_prompt_version: str
+    ask_max_history_messages: int
     data_dir: Path
     output_dir: Path
 
@@ -70,6 +71,7 @@ def load_settings() -> Settings:
         llm_timeout_seconds=_get_float("LLM_TIMEOUT_SECONDS", 30.0),
         llm_max_attempts=_get_int("LLM_MAX_ATTEMPTS", 3),
         triage_prompt_version=_get_str("TRIAGE_PROMPT_VERSION", "triage_v1"),
+        ask_max_history_messages=_get_int("ASK_MAX_HISTORY_MESSAGES", 6),
         data_dir=PROJECT_ROOT / "data",
         output_dir=PROJECT_ROOT / "output",
     )

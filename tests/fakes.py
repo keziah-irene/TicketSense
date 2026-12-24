@@ -1,6 +1,7 @@
 """Test doubles: a fake LLM and fake directory servers. No network, no API key, no cost."""
 
 import json
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
@@ -37,11 +38,16 @@ def tool_reply(arguments: dict[str, Any] | str, finish_reason: str = "tool_calls
 
 
 class FakeLLM:
-    """Plays back prepared replies (or raises LLMError) and records every request."""
+    """Plays back prepared replies (or raises LLMError) and records every request.
+
+    `stream_chunks` is what stream_chat yields; set `stream_error` to fail instead.
+    """
 
     def __init__(self, *replies: LLMReply | LLMError) -> None:
         self.replies = list(replies)
         self.calls: list[dict[str, Any]] = []
+        self.stream_chunks: list[str] = []
+        self.stream_error: LLMError | None = None
 
     async def chat(
         self,
@@ -53,6 +59,7 @@ class FakeLLM:
         tool_choice: dict[str, Any] | None = None,
         temperature: float = 0.0,
         max_tokens: int = 512,
+        estimated_input_tokens: int | None = None,
     ) -> LLMReply:
         self.calls.append(
             {
@@ -62,12 +69,36 @@ class FakeLLM:
                 "tools": tools,
                 "tool_choice": tool_choice,
                 "temperature": temperature,
+                "estimated_input_tokens": estimated_input_tokens,
             }
         )
         reply = self.replies.pop(0)
         if isinstance(reply, LLMError):
             raise reply
         return reply
+
+    async def stream_chat(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        prompt_version: str,
+        purpose: str,
+        temperature: float = 0.0,
+        max_tokens: int = 512,
+        estimated_input_tokens: int | None = None,
+    ) -> AsyncIterator[str]:
+        self.calls.append(
+            {
+                "messages": [dict(m) for m in messages],
+                "prompt_version": prompt_version,
+                "purpose": purpose,
+                "estimated_input_tokens": estimated_input_tokens,
+            }
+        )
+        if self.stream_error is not None:
+            raise self.stream_error
+        for chunk in self.stream_chunks:
+            yield chunk
 
 
 def directory_up() -> DirectoryClient:
