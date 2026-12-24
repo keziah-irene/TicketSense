@@ -71,18 +71,21 @@ Branch: `feature/M3`
 
 Branch: `feature/M4`
 
-- [ ] Call Claude through OpenRouter (`openai` SDK, Chat Completions) with a system prompt and user message; read the model slug and key from settings
-- [ ] `triage_v1.txt`: clear instructions and delimiters around the ticket text
-- [ ] `triage_v2.txt`: few-shot examples and step-by-step guidance (examples kept separate from the eval tickets)
-- [ ] Run both versions on `triage_eval.csv`; save the results; state which version was chosen and why (skip fields marked `any`)
-- [ ] Repeat one ticket five times and note any variation; compare two temperature settings if the model supports it
-- [ ] Structured output through tool use, validated with Pydantic
-- [ ] On a validation failure, send the error back for one repair attempt
-- [ ] If the repair fails, return 502 with a clear message
-- [ ] Handle refusals, empty responses and truncated output separately
-- [ ] Code calculates `sla_due`, `employee` and `directory_status` (`ok` / `not_found` / `unavailable`)
-- [ ] Treat ticket text as data; test the two tickets that contain instructions to the AI
-- [ ] Log tokens, estimated cost, time taken and prompt version for each call
+- [x] Call Claude through OpenRouter (`openai` SDK, Chat Completions) with a system prompt and user message; read the model slug and key from settings
+- [x] `triage_v1.txt`: clear instructions and delimiters around the ticket text
+- [x] `triage_v2.txt`: few-shot examples and step-by-step guidance (examples kept separate from the eval tickets)
+
+- [x] Run both versions on `triage_eval.csv`; save the results; state which version was chosen and why (skip fields marked `any`)
+- [x] Repeat one ticket five times and note any variation; compare two temperature settings if the model supports it
+
+- [x] Structured output through tool use, validated with Pydantic
+- [x] On a validation failure, send the error back for one repair attempt
+- [x] If the repair fails, return 502 with a clear message
+- [x] Handle refusals, empty responses and truncated output separately
+
+- [x] Code calculates `sla_due`, `employee` and `directory_status` (`ok` / `not_found` / `unavailable`)
+- [x] Treat ticket text as data; test the two tickets that contain instructions to the AI
+- [x] Log tokens, estimated cost, time taken and prompt version for each call
 
 **Checkpoint:** the chosen prompt matches at least 8 of the 10 scored tickets on both category and priority, and flags T1011 and T1016 for a person.
 

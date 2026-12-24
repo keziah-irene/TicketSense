@@ -16,9 +16,9 @@ The knowledge TicketSense needs is small and stable: five categories, a few prio
 
 A Claude model called through OpenRouter, set through `LLM_MODEL` in settings so it can be changed without a code change. OpenRouter gives one key and one OpenAI-compatible API for every model, which makes it easy to compare models on the same eval set.
 
-- **Default: a fast, low-cost model (Haiku class).** Triage is short classification with a fixed schema, and `/ask` answers from a small document. Both suit a fast model, and help desk volume makes cost per call matter.
-- **Fallback: a mid-tier model (Sonnet class)** if the cheaper model misses the triage checkpoint (8 of 10 tickets on category and priority, plus flagging T1011 and T1016) or handles the injection tickets poorly.
-- The final choice will be based on eval accuracy, cost per call and latency, all taken from the usage log.
+- **Chosen: `anthropic/claude-haiku-5.5`.** Triage is short classification with a fixed schema, which suits a fast, low-cost model. Measured with triage_v1: 10/10 on category and priority, 12/12 on needs_human, about 1,250 input and 200 output tokens per call, about 1.5 s per call.
+- At the prices in settings, one triage call is estimated at about $0.0002, so the whole 12-ticket evaluation of both prompts cost about one cent.
+- **Fallback: a mid-tier model (Sonnet class)** only if accuracy drops on new tickets. The checkpoint is met, so the extra cost is not justified now.
 
 ## 3. Hallucination, knowledge cutoff and context window in /ask
 
