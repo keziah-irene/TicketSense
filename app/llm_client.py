@@ -31,6 +31,9 @@ RETRYABLE_ERRORS = (
 )
 
 
+CUT_OFF_NOTICE = "\n\n[Answer cut off: the length limit was reached.]"
+
+
 class LLMError(Exception):
     """The LLM could not be reached or is not configured."""
 
@@ -228,6 +231,10 @@ class OpenRouterClient:
                 if text:
                     parts.append(text)
                     yield text
+            # The 200 status was sent with the first piece, so a cut-off answer cannot
+            # become a 502 here. Say so at the end of the text instead.
+            if finish_reason == "length":
+                yield CUT_OFF_NOTICE
         finally:
             # Logged even if the client disconnects part-way through.
             input_tokens, output_tokens, cached, cache_write = _usage_numbers(usage)

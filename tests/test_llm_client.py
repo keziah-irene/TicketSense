@@ -12,7 +12,13 @@ import openai
 import pytest
 
 from app.config import load_settings
-from app.llm_client import LLMError, OpenRouterClient, UsageLogger, estimate_cost
+from app.llm_client import (
+    CUT_OFF_NOTICE,
+    LLMError,
+    OpenRouterClient,
+    UsageLogger,
+    estimate_cost,
+)
 
 
 def sdk_response(arguments: str = '{"a": 1}') -> SimpleNamespace:
@@ -172,3 +178,21 @@ def test_stream_yields_text_and_logs_usage(tmp_path: Path) -> None:
     assert (record["input_tokens"], record["output_tokens"]) == (1300, 30)
     assert record["estimated_input_tokens"] == 1250
     assert record["finish_reason"] == "stop"
+
+
+def test_cut_off_stream_ends_with_notice(tmp_path: Path) -> None:
+    """Regression: a streamed answer cut off at max_tokens used to end like a full one."""
+    stream = StubStream([text_chunk("Passwords must"), text_chunk(None, "length")])
+    client = make_client(StubSDK(stream), tmp_path)
+
+    async def collect() -> list[str]:
+        return [
+            piece
+            async for piece in client.stream_chat(
+                [{"role": "user", "content": "hi"}], prompt_version="ask_v1", purpose="ask_stream"
+            )
+        ]
+
+    assert asyncio.run(collect()) == ["Passwords must", CUT_OFF_NOTICE]
+    record = json.loads((tmp_path / "usage_log.jsonl").read_text(encoding="utf-8"))
+    assert record["finish_reason"] == "length"
