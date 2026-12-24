@@ -1,7 +1,5 @@
 # Debugger trace: one failing row
 
-Screenshot: `docs/debugger_screenshot.png` (to be added)
-
 **Row traced:** T1019, `created_at = "31/11/2026 10:00"`. Breakpoint on `return None` in `parse_date()` ([app/data_loader.py](../app/data_loader.py)), run with the "Clean data (app.data_loader)" config.
 
 **Explanation:**

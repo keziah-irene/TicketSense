@@ -1,7 +1,5 @@
 # TicketSense: Concept Note
 
-> Draft. Model choice and caching results will be confirmed with measurements from Milestones 4 and 5.
-
 ## 1. Why prompting rather than fine-tuning or RAG?
 
 The knowledge TicketSense needs is small and stable: five categories, a few priority levels and one short IT policy file. All of it fits in a single prompt, so the model can see the full policy on every call.

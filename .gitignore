@@ -1,9 +1,16 @@
 # Secrets: never commit
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
 .venv/
 venv/
 
@@ -13,6 +20,9 @@ venv/
 .ruff_cache/
 .coverage
 htmlcov/
+
+# Logs
+*.log
 
 # Editor / OS
 .vscode/*
