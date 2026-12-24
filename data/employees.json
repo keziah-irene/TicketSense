@@ -1,0 +1,12 @@
+[
+  {"employee_id": "E1001", "name": "Arun (sample)", "department": "Finance", "location": "Floor 2"},
+  {"employee_id": "E1002", "name": "Bea (sample)", "department": "Sales", "location": "Floor 1"},
+  {"employee_id": "E1003", "name": "Chen (sample)", "department": "Operations", "location": "Floor 2"},
+  {"employee_id": "E1004", "name": "Dara (sample)", "department": "Marketing", "location": "Floor 3"},
+  {"employee_id": "E1005", "name": "Eli (sample)", "department": "Design", "location": "Floor 3"},
+  {"employee_id": "E1006", "name": "Femi (sample)", "department": "Legal", "location": "Floor 4"},
+  {"employee_id": "E1007", "name": "Gita (sample)", "department": "Engineering", "location": "Floor 4"},
+  {"employee_id": "E1008", "name": "Hari (sample)", "department": "Engineering", "location": "Floor 3"},
+  {"employee_id": "E1009", "name": "Isla (sample)", "department": "Human Resources", "location": "Floor 1"},
+  {"employee_id": "E1010", "name": "Jon (sample)", "department": "Operations", "location": "Remote"}
+]

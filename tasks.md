@@ -6,21 +6,14 @@ Progress tracker built from the project brief (section 3: user stories, section 
 
 Branch: `milestone-1`
 
-- [ ] Set up Python, VS Code, Git, Claude Code and a virtual environment
-- [ ] Create the Git repository and README
-- [ ] Add `.gitignore` (including `.env`) and `.env.example` with empty values
-- [ ] Copy the starter files into `data/`
-- [ ] Complete one prompt, generate, run and review cycle with Claude Code; record it in `docs/ai_review_log.md`
-- [ ] Write the cleaning logic in **plain Python** (functions, lists, dicts, loops, `csv`, `json`)
-  - [ ] Rule 1: trim spaces in all text fields; lowercase `channel`
-  - [ ] Rule 2: duplicate `ticket_id`, keep the first row
-  - [ ] Rule 3: reject rows with a blank description
-  - [ ] Rule 4: convert dates to `YYYY-MM-DD HH:MM` (slash dates are DD/MM/YYYY); reject unreadable dates
-  - [ ] Rule 5: keep tickets from unknown employees
-  - [ ] Rule 6: print summary (rows read, duplicates removed, rows rejected, rows kept)
-- [ ] Write `output/tickets_clean.csv` and `output/tickets_rejected.csv` (with a reason column)
-- [ ] Raise clear errors for a missing file, a missing column and broken JSON
-- [ ] Trace one failing row with the VS Code debugger; save a screenshot and a two-line explanation of the traceback
+- [x] Set up Python, VS Code, Git, Claude Code and a virtual environment
+- [x] Create the Git repository and README
+- [x] Add `.gitignore` (including `.env`) and `.env.example` with empty values
+- [x] Create the synthetic starter files in `data/` (no starter folder was supplied)
+- [x] Write the cleaning logic in **plain Python** (functions, lists, dicts, loops, `csv`, `json`)
+- [x] Write `output/tickets_clean.csv` and `output/tickets_rejected.csv` (with a reason column)
+- [x] Raise clear errors for a missing file, a missing column and broken JSON
+- [x] Trace one failing row with the VS Code debugger; save a screenshot and a two-line explanation of the traceback
 
 **Checkpoint:** both output files are created, and I can explain every rejected row.
 

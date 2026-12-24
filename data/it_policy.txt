@@ -1,0 +1,55 @@
+IT HELP DESK POLICY (SYNTHETIC SAMPLE FOR TRAINING ONLY)
+Version 1.0
+
+Section 1: Raising a ticket
+1.1 Raise IT requests through the help desk portal, by email to the help desk mailbox, or by chat.
+1.2 The portal is the preferred channel because it records all the details in one place.
+1.3 Give one issue per ticket. Describe what happened, when it started, and how many people are affected.
+1.4 Never include a password or any other secret in a ticket.
+
+Section 2: Priorities and resolution times
+2.1 Every ticket is given a priority from P1 to P4.
+2.2 P1 (critical): many people cannot work, or there is a security risk. Target resolution: 4 hours.
+2.3 P2 (high): one person cannot work and has no workaround. Target resolution: 24 hours.
+2.4 P3 (medium): something is faulty but a workaround exists. Target resolution: 72 hours.
+2.5 P4 (low): a request or question with no impact on current work. Target resolution: 120 hours.
+2.6 Resolution times are clock hours, counted from when the ticket is created.
+
+Section 3: Passwords and accounts
+3.1 Passwords must be at least 12 characters long and must not reuse any of your last 5 passwords.
+3.2 You must change your password every 90 days. You will get a reminder 7 days before it expires.
+3.3 After 3 failed sign-in attempts your account is locked for 30 minutes, then unlocks automatically.
+3.4 If you need access sooner, raise a ticket. The help desk will confirm your identity before unlocking the account.
+3.5 The help desk will never ask you for your password. Do not share it with anyone, including IT staff.
+
+Section 4: Compromised accounts and suspicious activity
+4.1 If you think your account or password has been compromised, report it straight away. It is always treated as P1.
+4.2 Change your password at once if you can still sign in.
+4.3 Do not delete suspicious emails. Report them through the portal so the security team can review them.
+
+Section 5: Laptops and devices
+5.1 Company laptops are replaced every 4 years, or sooner if they fail and cannot be repaired.
+5.2 Report a lost or stolen device within 24 hours.
+5.3 A loan laptop is available while your laptop is being repaired.
+5.4 Do not open or repair company devices yourself.
+
+Section 6: Software and licences
+6.1 Only software from the approved software catalogue may be installed on company devices.
+6.2 Request software through the portal. Approved catalogue requests are completed within 2 working days.
+6.3 Software outside the catalogue needs your manager's approval and a security review, which can take up to 10 working days.
+6.4 Report an expired licence as a ticket. If you cannot work because of it, it is treated as P2.
+
+Section 7: Network, Wi-Fi and VPN
+7.1 Use the VPN whenever you work outside the office.
+7.2 Always use the VPN on public Wi-Fi, such as in cafes, hotels or airports.
+7.3 Visitors must use the guest Wi-Fi network. Do not share the staff Wi-Fi details with visitors.
+
+Section 8: Files and backups
+8.1 Save work files on the shared drives or the company cloud storage, not only on your laptop.
+8.2 Files on shared drives are backed up every night.
+8.3 Deleted files on shared drives can be restored for up to 30 days. Raise a ticket with the file name and folder.
+
+Section 9: HR queries
+9.1 The IT help desk does not handle HR matters such as leave, payslips, holidays or employee records.
+9.2 HR queries raised with the help desk are passed to the HR team.
+9.3 Payslips and leave balances are available in the HR self-service portal.
