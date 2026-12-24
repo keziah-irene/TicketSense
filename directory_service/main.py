@@ -12,7 +12,7 @@ import json
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -22,7 +22,7 @@ DEFAULT_EMPLOYEES_FILE = Path(__file__).resolve().parent.parent / "data" / "empl
 SLOW_SECONDS = 5.0
 
 
-class Simulate(str, Enum):
+class Simulate(StrEnum):
     SLOW = "slow"
     ERROR = "error"
 
@@ -42,7 +42,9 @@ def load_employees(path: Path) -> dict[str, Employee]:
     except FileNotFoundError:
         raise RuntimeError(f"Employees file not found: {path}") from None
     except json.JSONDecodeError as err:
-        raise RuntimeError(f"{path.name} is not valid JSON: {err.msg} (line {err.lineno})") from None
+        raise RuntimeError(
+            f"{path.name} is not valid JSON: {err.msg} (line {err.lineno})"
+        ) from None
     employees = [Employee.model_validate(record) for record in records]
     return {e.employee_id: e for e in employees}
 

@@ -5,3 +5,9 @@ pydantic==2.14.4
 pandas==3.1.2
 httpx==0.29.0
 python-dotenv==1.2.4
+
+# Milestone 3: testing
+pytest==9.2.0
+ruff==0.17.8
+mypy==2.5.0
+pandas-stubs==3.1.2.261202

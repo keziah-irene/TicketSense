@@ -1,18 +1,18 @@
 """Pydantic models for tickets, employees and API responses."""
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class TicketStatus(str, Enum):
+class TicketStatus(StrEnum):
     OPEN = "open"
     IN_PROGRESS = "in_progress"
     RESOLVED = "resolved"
     CLOSED = "closed"
 
 
-class Channel(str, Enum):
+class Channel(StrEnum):
     PORTAL = "portal"
     EMAIL = "email"
     CHAT = "chat"

@@ -29,7 +29,9 @@ class TicketStore:
                 tickets.append(Ticket.model_validate(row))
             except ValidationError as err:
                 logger.warning(
-                    "Skipping ticket %s: %d invalid field(s)", row.get("ticket_id"), err.error_count()
+                    "Skipping ticket %s: %d invalid field(s)",
+                    row.get("ticket_id"),
+                    err.error_count(),
                 )
         return cls(tickets)
 
