@@ -86,6 +86,7 @@ cp .env.example .env
 |----------|---------|
 | `OPENROUTER_API_KEY` | Your OpenRouter API key. Never commit it. |
 | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` |
+| `ASK_MAX_HISTORY_MESSAGES` | Earlier messages sent to Claude by `/ask` (default `6`) |
 | `TRIAGE_PROMPT_VERSION` | `triage_v1` (default, chosen after evaluation) or `triage_v2` |
 | `LLM_TIMEOUT_SECONDS` / `LLM_MAX_ATTEMPTS` | Per-call timeout (default `30`) and attempts (default `3`) |
 | `LLM_MODEL` | OpenRouter model slug for a Claude model, e.g. `anthropic/claude-...` (see https://openrouter.ai/models) |
@@ -126,6 +127,14 @@ uvicorn app.main:app --port 8000 --reload
 
 The main app loads and cleans `data/tickets.csv` at start-up. Tickets created with `POST /tickets` are kept in memory only and are lost on restart.
 
+Ask a question, then a follow-up, with streaming:
+
+```bash
+curl -X POST http://localhost:8000/ask -H "Content-Type: application/json" -d '{"question": "How do I request new software?"}'
+curl -N -X POST http://localhost:8000/ask -H "Content-Type: application/json" -d '{"question": "How long does that take?", "stream": true, "history": [{"role": "user", "content": "How do I request new software?"}, {"role": "assistant", "content": "Use the help desk portal (Section 6)."}]}'
+curl http://localhost:8000/usage
+```
+
 Interactive API docs:
 - Main app: http://localhost:8000/docs
 - Directory service: http://localhost:8001/docs
@@ -143,8 +152,8 @@ Interactive API docs:
 | GET | `/tickets/{id}` | Shows one ticket | 200, 404 |
 | POST | `/tickets` | Creates a ticket | 201, 422 |
 | POST | `/tickets/{id}/triage` | Triages one ticket with Claude (optional `prompt_version`) | 200, 404, 502 |
-| POST | `/ask` | Answers a policy question | 200, 422, 502 |
-| GET | `/usage` | Shows total calls, tokens and estimated cost | 200 |
+| POST | `/ask` | Answers from `it_policy.txt`. Body: `question`, optional `history`, `stream` | 200, 422, 502 |
+| GET | `/usage` | Total calls, tokens, cached tokens and estimated cost, per prompt version | 200 |
 
 ### Directory service
 
@@ -172,9 +181,11 @@ Live prompt evaluations call OpenRouter and cost money, so they are kept separat
 ```bash
 python -m scripts.eval_triage                      # triage_v1 vs triage_v2 on triage_eval.csv
 python -m scripts.repeat_check T1001 triage_v1     # 5 runs at temperature 0 and 1
+python -m scripts.eval_ask                         # the 8 questions in ask_eval.csv
+python -m scripts.cache_trial                      # prompt caching trial
 ```
 
-Results and the prompt choice are in [docs/prompt_evaluation.md](docs/prompt_evaluation.md). Every LLM call is logged to `output/usage_log.jsonl` (tokens, estimated cost, time, prompt version).
+Results are in [docs/prompt_evaluation.md](docs/prompt_evaluation.md) (triage) and [docs/ask_evaluation.md](docs/ask_evaluation.md) (/ask, caching, token counting). Every LLM call is logged to `output/usage_log.jsonl` (tokens, estimated cost, time, prompt version).
 
 ### Remaining lint / type findings
 
@@ -190,6 +201,7 @@ pytest shows one warning, `StarletteDeprecationWarning` from FastAPI's `TestClie
 
 - [docs/ai_review_log.md](docs/ai_review_log.md): review of AI-generated code
 - [docs/prompt_evaluation.md](docs/prompt_evaluation.md): triage prompt comparison, repeat check, choice
+- [docs/ask_evaluation.md](docs/ask_evaluation.md): /ask results, caching trial, token estimate
 - [docs/concept_note.md](docs/concept_note.md): design choices (prompting vs RAG, model choice, caching, batch)
 - [tasks.md](tasks.md): user stories and milestone checklist
 

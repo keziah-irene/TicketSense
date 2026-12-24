@@ -95,16 +95,16 @@ Branch: `feature/M4`
 
 Branch: `feature/M5`
 
-- [ ] Place the policy in the prompt and connect Claude to `/ask` (`ask_v1.txt`)
-- [ ] Accept `question`, `history` and `stream`
-- [ ] Limit the history sent to Claude
-- [ ] Count tokens before the call (local estimate; OpenRouter has no count-tokens endpoint)
-- [ ] Handle rate limits, timeouts and temporary errors with increasing waits between retries
-- [ ] Log input tokens, output tokens, estimated cost, time taken and prompt version for each call
-- [ ] Keep prices in settings, taken from the model's pricing on OpenRouter
-- [ ] `GET /usage` shows total calls, tokens and estimated cost
-- [ ] Try prompt caching on the policy text; record what the usage fields show ("not cached" is a valid finding)
-- [ ] Run all eight questions in `ask_eval.csv` and record the results
+- [x] Place the policy in the prompt and connect Claude to `/ask` (`ask_v1.txt`)
+- [x] Accept `question`, `history` and `stream`
+- [x] Limit the history sent to Claude
+- [x] Count tokens before the call (local estimate; OpenRouter has no count-tokens endpoint)
+- [x] Handle rate limits, timeouts and temporary errors with increasing waits between retries
+- [x] Log input tokens, output tokens, estimated cost, time taken and prompt version for each call
+- [x] Keep prices in settings, taken from the model's pricing on OpenRouter
+- [x] `GET /usage` shows total calls, tokens and estimated cost
+- [x] Try prompt caching on the policy text; record what the usage fields show ("not cached" is a valid finding)
+- [x] Run all eight questions in `ask_eval.csv` and record the results
 
 **Checkpoint:** streaming and follow-up questions work, and at least 7 of the 8 questions show the expected behaviour.
 

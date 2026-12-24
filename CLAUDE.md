@@ -82,6 +82,8 @@ uvicorn app.main:app --port 8000 --reload                # main app
 pytest -v
 python -m scripts.eval_triage                            # LIVE: costs money
 python -m scripts.repeat_check T1001 triage_v1           # LIVE: costs money
+python -m scripts.eval_ask                               # LIVE: costs money
+python -m scripts.cache_trial                            # LIVE: costs money
 ruff check .
 ruff format --check .
 mypy                                                     # strict, config in pyproject.toml
